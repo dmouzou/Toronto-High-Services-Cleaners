@@ -1,0 +1,6 @@
+{
+  "name": "Toronto High Service Cleaners",
+  "description": "Conversion-focused residential and small commercial cleaning website for Toronto High Service Cleaners serving the Greater Toronto Area with an interactive CAD pricing calculator, 12 services, 13 local GTA pages, cleaning checklists, guides, blog, and request-to-confirmation booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
