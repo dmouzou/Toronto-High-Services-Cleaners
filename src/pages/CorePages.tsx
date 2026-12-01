@@ -9,10 +9,18 @@ import {
   MessageCircle,
   Phone,
 } from 'lucide-react';
+import {
+  BookingJourneyIllustration,
+  ContactChannelsIllustration,
+  HomeCareEditorialIllustration,
+  JournalReadingIllustration,
+  SparkleClusterAnimated,
+} from '../components/Illustrations';
 import { Breadcrumbs, FaqAccordion, RatingStars, SafeImage } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { SITE_IMAGES } from '../data/images';
 import { SERVICES } from '../data/services';
+import { computeReviewMetrics } from '../data/siteConfig';
 import { trackEvent } from '../lib/analytics';
 import { Link } from '../lib/router';
 import { SeoHead } from '../lib/seo';
@@ -23,7 +31,7 @@ export const AboutUsPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="About Us — Toronto High Service Cleaners"
+        title="About Us | Toronto High Service Cleaners"
         description="Learn how Toronto High Service Cleaners serves residential and small commercial clients across the GTA with straightforward flat-rate estimates and personal confirmation."
         path="/about"
       />
@@ -39,15 +47,15 @@ export const AboutUsPage: React.FC = () => {
               <p className="mt-4 text-base leading-relaxed text-[#77727A]">
                 {config.businessName} serves homeowners, condo residents, tenants, landlords,
                 short-term rental hosts, and small business owners across the Greater Toronto Area.
-                Our priority is a calm, unified experience—clear pricing upfront, careful follow-up,
-                and confirmed appointments with supplies included.
+                Our priority is a calm, unified experience with clear pricing upfront, careful
+                follow-up, and confirmed appointments with supplies included.
               </p>
             </div>
             <div className="lg:col-span-6">
               <div className="h-full min-h-[260px] overflow-hidden rounded-2xl border border-[#ECE6EA]">
                 <SafeImage
-                  src={SITE_IMAGES.condoLiving}
-                  alt="Spotless modern Toronto condominium living area"
+                  src={SITE_IMAGES.teamSpecialist}
+                  alt="Smiling Toronto High Service Cleaners specialist arriving with eco-friendly supplies"
                   fallbackTitle="Toronto High Service Cleaners"
                   className="h-full w-full object-cover"
                 />
@@ -63,7 +71,7 @@ export const AboutUsPage: React.FC = () => {
             {[
               {
                 title: 'Unified Customer Experience',
-                body: 'From your first CAD estimate to post-clean follow-up, you deal with one responsive Toronto team—never left guessing who to call.',
+                body: 'From your first CAD estimate to post-clean follow-up, you deal with one responsive Toronto team and are never left guessing who to call.',
               },
               {
                 title: 'Honest Expectations',
@@ -81,22 +89,47 @@ export const AboutUsPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-[#F2D5E0] bg-[#FFF3F7] p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-            <div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-[#ECE6EA] p-6 sm:p-8">
+            <div className="lg:col-span-5 overflow-hidden rounded-xl border border-[#ECE6EA]">
+              <SafeImage
+                src={SITE_IMAGES.officeSpecialist}
+                alt="Toronto cleaning specialist preparing a sunlit downtown office meeting room"
+                fallbackTitle="Residential and Small Office Specialists"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="lg:col-span-7 space-y-3">
+              <p className="text-xs font-semibold text-[#E85D91]">Homes &amp; Small Workspaces</p>
+              <h2 className="font-display text-2xl font-semibold text-[#25232A]">
+                Dedicated care for residential suites and client-ready offices
+              </h2>
+              <p className="text-sm leading-relaxed text-[#77727A]">
+                Whether you need recurring family home upkeep in North York, a careful move-out
+                reset in Downtown Toronto, or after-hours care for a boutique agency suite, we align
+                every appointment to a clear checklist before arrival.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#F2D5E0] bg-[#FFF3F7] p-7 sm:p-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+            <div className="lg:col-span-8">
               <h2 className="font-display text-2xl font-semibold text-[#25232A]">
                 Ready to see what your cleaning would cost?
               </h2>
               <p className="mt-1.5 text-sm text-[#77727A]">
                 Try our CAD calculator or submit a no-obligation cleaning request in minutes.
               </p>
+              <Link
+                to="/book"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D9364F] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#BD2840] whitespace-nowrap"
+              >
+                <span>Book a Cleaning</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              to="/book"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#D9364F] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#BD2840] whitespace-nowrap shrink-0"
-            >
-              <span>Book a Cleaning</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="lg:col-span-4 flex justify-center lg:justify-end">
+              <HomeCareEditorialIllustration className="w-full max-w-[240px] h-auto" />
+            </div>
           </div>
         </div>
       </section>
@@ -114,15 +147,27 @@ export const WhyChooseUsPage: React.FC = () => (
     <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Why Choose Us' }]} />
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[#E85D91] mb-2">Customer Benefits</p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-            Practical reasons GTA clients choose us
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-            We focus on genuine, verifiable service advantages that make booking a cleaning simple,
-            predictable, and respectful of your home and budget.
-          </p>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold text-[#E85D91] mb-2">Customer Benefits</p>
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+              Practical reasons GTA clients choose us
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+              We focus on genuine, verifiable service advantages that make booking a cleaning simple,
+              predictable, and respectful of your home and budget.
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-[#ECE6EA] bg-white">
+              <SafeImage
+                src={SITE_IMAGES.happyHomeowners}
+                alt="Happy Toronto couple relaxing in their freshly cleaned living room"
+                fallbackTitle="Why Choose Toronto High Service Cleaners"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -132,7 +177,7 @@ export const WhyChooseUsPage: React.FC = () => (
         {[
           {
             title: 'Upfront Indicative Flat-Rate Calculator',
-            body: 'Know your expected CAD price range before sending a request—no waiting days just to learn a ballpark rate.',
+            body: 'Know your expected CAD price range before sending a request, with no waiting days just to learn a ballpark rate.',
           },
           {
             title: 'No Online Card Charges Before Confirmation',
@@ -140,7 +185,7 @@ export const WhyChooseUsPage: React.FC = () => (
           },
           {
             title: 'Supplies & Equipment Brought to Every Visit',
-            body: 'Providers arrive with standard cleaning tools and products—while welcoming any specialty stone or hardwood cleansers you prefer on hand.',
+            body: 'Providers arrive with standard cleaning tools and products, while welcoming any specialty stone or hardwood cleansers you prefer on hand.',
           },
           {
             title: 'Detailed Room-by-Room Checklists',
@@ -171,22 +216,35 @@ export const WhyChooseUsPage: React.FC = () => (
 export const HowItWorksPage: React.FC = () => (
   <>
     <SeoHead
-      title="How It Works — Request to Confirmed Appointment"
+      title="How It Works | Request to Confirmed Appointment"
       description="See our straightforward step-by-step cleaning request and manual confirmation workflow across Toronto and the Greater Toronto Area."
       path="/how-it-works"
     />
     <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'How It Works' }]} />
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[#E85D91] mb-2">Step-by-Step Process</p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-            From online estimate to confirmed cleaning day
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-            We use a personal booking-request workflow rather than automated blind scheduling—so
-            scope, pricing, and timing are always verified before your appointment is finalised.
-          </p>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold text-[#E85D91] mb-2">Step-by-Step Process</p>
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+              From online estimate to confirmed cleaning day
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+              We use a personal booking-request workflow rather than automated blind scheduling, so
+              scope, pricing, and timing are always verified before your appointment is finalised.
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-[#F2D5E0] bg-white p-4">
+              <BookingJourneyIllustration className="w-full h-auto" />
+              <div className="mt-2 grid grid-cols-4 text-center text-[11px] font-medium text-[#77727A]">
+                <span>Estimate</span>
+                <span>Request</span>
+                <span>Confirm</span>
+                <span>Clean</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -202,7 +260,7 @@ export const HowItWorksPage: React.FC = () => (
           },
           {
             step: '02',
-            title: 'Submit your cleaning request — no payment or full address needed yet',
+            title: 'Submit your cleaning request with no payment or full address needed yet',
             detail:
               'Pick a preferred date and time window and share your name, email, and phone number. You receive an immediate acknowledgement summarizing your request.',
           },
@@ -253,7 +311,7 @@ export const HowItWorksPage: React.FC = () => (
 );
 
 export const ReviewsPage: React.FC = () => {
-  const { config, setManagerOpen } = useSite();
+  const { config } = useSite();
   const [serviceFilter, setServiceFilter] = useState<string>('all');
 
   const visibleReviews =
@@ -261,26 +319,78 @@ export const ReviewsPage: React.FC = () => {
       ? config.reviews
       : config.reviews.filter((r) => r.serviceSlug === serviceFilter);
 
+  const {
+    averageRatingNumber,
+    averageRating,
+    averageClientSatisfaction,
+    averageServiceQuality,
+  } = computeReviewMetrics(config.reviews, config.serviceQualityScore);
+  const satisfiedClientsCount = config.satisfiedClientsCount ?? 1250;
+  const distinctAreas = new Set(config.reviews.map((r) => r.area)).size;
+
   return (
     <>
       <SeoHead
-        title="Customer Reviews — Toronto High Service Cleaners"
-        description="Read customer feedback with clear attribution across house, condo, deep, move-out, Airbnb, and small office cleaning in the Greater Toronto Area."
+        title="Customer Reviews | Toronto High Service Cleaners"
+        description="Read customer feedback across house, condo, deep, move-out, Airbnb, and small office cleaning in the Greater Toronto Area."
         path="/reviews"
       />
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Customer Reviews' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">Customer Feedback</p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Client reviews across the GTA
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              Every review displays customer attribution, service category, rating, date, and source.
-              Sample placeholder entries can be replaced with final verified customer quotes anytime
-              in Site Manager.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-2 mb-2">
+                <p className="text-xs font-semibold text-[#E85D91]">
+                  Customer Feedback &middot; Across {distinctAreas} GTA Areas
+                </p>
+                <SparkleClusterAnimated className="h-5 w-5 shrink-0" />
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Client reviews across the GTA
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Read feedback from homeowners, condo residents, tenants, Airbnb hosts, and small
+                office managers across Toronto, Peel, and York Region. Every review lists client
+                name, service area, service category, rating, and date.
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-[#F2D5E0] bg-white p-6 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4 sm:divide-x sm:divide-[#ECE6EA]">
+                <div className="sm:pr-2">
+                  <p className="text-xs font-medium text-[#77727A]">Average Rating</p>
+                  <p className="mt-1.5 font-display text-3xl font-semibold text-[#25232A] tabular-nums">
+                    {averageRating}
+                    <span className="text-sm font-medium text-[#77727A]"> / 5</span>
+                  </p>
+                  <div className="mt-1.5">
+                    <RatingStars rating={Math.round(averageRatingNumber)} />
+                  </div>
+                </div>
+                <div className="sm:px-4">
+                  <p className="text-xs font-medium text-[#77727A]">Clients Satisfied</p>
+                  <p className="mt-1.5 font-display text-3xl font-semibold text-[#D9364F] tabular-nums">
+                    {averageClientSatisfaction}%
+                  </p>
+                  <p className="mt-1.5 text-[11px] text-[#77727A] tabular-nums">
+                    {satisfiedClientsCount.toLocaleString()}+ satisfied GTA clients
+                  </p>
+                </div>
+                <div className="sm:pl-4">
+                  <p className="text-xs font-medium text-[#77727A]">Service Quality</p>
+                  <p className="mt-1.5 font-display text-3xl font-semibold text-[#25232A] tabular-nums">
+                    {averageServiceQuality}
+                    <span className="text-sm font-medium text-[#77727A]"> / 100</span>
+                  </p>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F2D5E0]">
+                    <div
+                      className="h-full rounded-full bg-[#D9364F]"
+                      style={{ width: `${averageServiceQuality}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -295,10 +405,10 @@ export const ReviewsPage: React.FC = () => {
                 className={`rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                   serviceFilter === 'all'
                     ? 'border-[#E85D91] bg-[#FFF3F7] text-[#D9364F]'
-                    : 'border-[#ECE6EA] text-[#77727A]'
+                    : 'border-[#ECE6EA] text-[#77727A] hover:text-[#25232A]'
                 }`}
               >
-                All Services ({config.reviews.length})
+                All Services
               </button>
               {SERVICES.filter((s) => config.reviews.some((r) => r.serviceSlug === s.slug)).map(
                 (svc) => (
@@ -309,7 +419,7 @@ export const ReviewsPage: React.FC = () => {
                     className={`rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                       serviceFilter === svc.slug
                         ? 'border-[#E85D91] bg-[#FFF3F7] text-[#D9364F]'
-                        : 'border-[#ECE6EA] text-[#77727A]'
+                        : 'border-[#ECE6EA] text-[#77727A] hover:text-[#25232A]'
                     }`}
                   >
                     {svc.name}
@@ -318,13 +428,12 @@ export const ReviewsPage: React.FC = () => {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setManagerOpen(true)}
-              className="text-xs font-semibold text-[#D9364F] hover:underline cursor-pointer"
+            <Link
+              to="/book"
+              className="text-xs font-semibold text-[#D9364F] hover:underline underline-offset-4 whitespace-nowrap"
             >
-              Manage Reviews in Site Manager &rarr;
-            </button>
+              Request Your Cleaning Estimate &rarr;
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -346,9 +455,7 @@ export const ReviewsPage: React.FC = () => {
                   <p className="font-semibold text-[#25232A]">
                     {review.customerName} &middot; {review.area}
                   </p>
-                  <p className="mt-0.5 text-[#77727A]">
-                    {review.serviceName} &middot; {review.source}
-                  </p>
+                  <p className="mt-0.5 text-[#77727A]">{review.serviceName}</p>
                 </div>
               </article>
             ))}
@@ -362,10 +469,21 @@ export const ReviewsPage: React.FC = () => {
 export const FaqPage: React.FC = () => {
   const { config } = useSite();
   const [category, setCategory] = useState<string>('All');
-  const categories = ['All', 'Pricing', 'Booking', 'Supplies', 'Coverage & Policy'];
+
+  const uniqueCategories: string[] = [];
+  for (const faq of config.faqs) {
+    const cat = faq.category.trim();
+    if (cat && !uniqueCategories.includes(cat)) {
+      uniqueCategories.push(cat);
+    }
+  }
+  const categories = ['All', ...uniqueCategories];
+  const activeCategory = categories.includes(category) ? category : 'All';
 
   const visible =
-    category === 'All' ? config.faqs : config.faqs.filter((f) => f.category === category);
+    activeCategory === 'All'
+      ? config.faqs
+      : config.faqs.filter((f) => f.category.trim() === activeCategory);
 
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -380,7 +498,7 @@ export const FaqPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Frequently Asked Questions — Toronto Cleaning"
+        title="Frequently Asked Questions | Toronto Cleaning"
         description="Answers to common questions about CAD cleaning pricing, supplies, GTA coverage, booking confirmation, cancellations, and our satisfaction guarantee."
         path="/faq"
         jsonLd={faqSchema}
@@ -388,15 +506,20 @@ export const FaqPage: React.FC = () => {
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">Help Centre</p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Frequently asked questions
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              Straightforward answers covering indicative pricing, supplies, GTA locations, manual
-              booking confirmation, cancellations, and service follow-up.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">Help Centre</p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Frequently asked questions
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Straightforward answers covering indicative pricing, supplies, GTA locations, manual
+                booking confirmation, cancellations, and service follow-up.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <JournalReadingIllustration className="w-full max-w-[270px] h-auto" />
+            </div>
           </div>
         </div>
       </section>
@@ -410,7 +533,7 @@ export const FaqPage: React.FC = () => {
                 type="button"
                 onClick={() => setCategory(cat)}
                 className={`rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                  category === cat
+                  activeCategory === cat
                     ? 'border-[#E85D91] bg-[#FFF3F7] text-[#D9364F]'
                     : 'border-[#ECE6EA] text-[#77727A]'
                 }`}
@@ -482,26 +605,31 @@ export const ContactPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Contact Us — Phone, Email & WhatsApp"
+        title="Contact Us | Phone, Email & WhatsApp"
         description="Contact Toronto High Service Cleaners by phone, email, WhatsApp, or online enquiry form for residential and small commercial cleaning across the GTA."
         path="/contact"
       />
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">Get in Touch</p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Contact Toronto High Service Cleaners
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              Reach us by telephone, email, WhatsApp, or the enquiry form below. Looking for an
-              indicative CAD quote first? Try our{' '}
-              <Link to="/pricing" className="font-semibold text-[#D9364F] underline underline-offset-2">
-                Pricing Calculator
-              </Link>
-              .
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">Get in Touch</p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Contact Toronto High Service Cleaners
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Reach us by telephone, email, WhatsApp, or the enquiry form below. Looking for an
+                indicative CAD quote first? Try our{' '}
+                <Link to="/pricing" className="font-semibold text-[#D9364F] underline underline-offset-2">
+                  Pricing Calculator
+                </Link>
+                .
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <ContactChannelsIllustration className="w-full max-w-[270px] h-auto" />
+            </div>
           </div>
         </div>
       </section>
@@ -564,7 +692,6 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-[#77727A]">{config.contactPlaceholderNote}</p>
             </div>
           </div>
 

@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, ClipboardList, Info, PlusCircle } from 'lucide-react';
+import {
+  ChecklistRevealIllustration,
+  HomeCareEditorialIllustration,
+} from '../components/Illustrations';
 import { Breadcrumbs, FaqAccordion, RatingStars, SafeImage } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { LOCATIONS } from '../data/locations';
@@ -20,15 +24,15 @@ export const ServicesIndexPage: React.FC = () => {
     <>
       <SeoHead
         title="Residential & Commercial Cleaning Services in Toronto"
-        description="Explore all 12 residential and small commercial cleaning services across Toronto and the GTA—from house and condo cleaning to move-out, Airbnb, and small office care."
+        description="Explore all 12 residential and small commercial cleaning services across Toronto and the GTA, from house and condo cleaning to move-out, Airbnb, and small office care."
         path="/services"
       />
 
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Services' }]} />
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
               <p className="text-xs font-semibold text-[#E85D91] mb-2">Service Catalogue</p>
               <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
                 Residential &amp; small commercial cleaning services
@@ -37,23 +41,26 @@ export const ServicesIndexPage: React.FC = () => {
                 Choose a service below to explore included tasks, optional extras, indicative CAD
                 starting estimates, and room-by-room checklists.
               </p>
+              <div className="mt-6 inline-flex rounded-lg border border-[#ECE6EA] bg-white p-1">
+                {(['All', 'Residential', 'Commercial'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setFilter(tab)}
+                    className={`rounded-md px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                      filter === tab
+                        ? 'bg-[#FFF3F7] text-[#D9364F]'
+                        : 'text-[#77727A] hover:text-[#25232A]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="inline-flex rounded-lg border border-[#ECE6EA] bg-white p-1 self-start">
-              {(['All', 'Residential', 'Commercial'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setFilter(tab)}
-                  className={`rounded-md px-4 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap ${
-                    filter === tab
-                      ? 'bg-[#FFF3F7] text-[#D9364F]'
-                      : 'text-[#77727A] hover:text-[#25232A]'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <HomeCareEditorialIllustration className="w-full max-w-[330px] h-auto" />
             </div>
           </div>
         </div>
@@ -261,8 +268,8 @@ export const ServiceDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
               {!isCurrentlyEnabled && (
                 <div className="mt-5 rounded-lg border border-[#D9364F]/40 bg-white p-3.5 text-xs text-[#D9364F]">
-                  Note: Availability for this service is currently paused in Site Manager. You may
-                  still contact us to enquire about upcoming availability.
+                  Note: Scheduling for this service is currently paused. Please contact us to ask
+                  about upcoming availability.
                 </div>
               )}
 
@@ -369,9 +376,12 @@ export const ServiceDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             </div>
 
             <div className="rounded-2xl border border-[#ECE6EA] bg-white p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#25232A] mb-3">
-                <PlusCircle className="h-4 w-4 text-[#E85D91]" aria-hidden="true" />
-                <span>Optional Extras Available</span>
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#25232A]">
+                  <PlusCircle className="h-4 w-4 text-[#E85D91]" aria-hidden="true" />
+                  <span>Optional Extras Available</span>
+                </div>
+                <ChecklistRevealIllustration className="w-16 h-auto shrink-0" />
               </div>
               <ul className="space-y-2.5 text-sm text-[#77727A]">
                 {service.optionalExtras.map((extra) => (
@@ -411,7 +421,7 @@ export const ServiceDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 </div>
                 <p className="mt-4 pt-3 border-t border-[#ECE6EA] text-xs text-[#77727A]">
                   <strong className="text-[#25232A]">{rev.customerName}</strong> &middot; {rev.area}{' '}
-                  &middot; {rev.source}
+                  &middot; {rev.serviceName}
                 </p>
               </article>
             ))}

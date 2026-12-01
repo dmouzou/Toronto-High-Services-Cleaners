@@ -66,7 +66,7 @@ export const LOCATIONS: LocationItem[] = [
     region: 'City of Toronto',
     tagline: 'Tailored condo, apartment, Airbnb, and boutique office cleaning in the urban core.',
     intro:
-      'Life in Downtown Toronto moves fast—and high-rise suites collect fine city dust on floor-to-ceiling glass, stainless kitchens, and engineered wood floors faster than most residents expect. We serve downtown condo owners, renters, Airbnb hosts, and small office suites from Harbourfront to Bloor.',
+      'Life in Downtown Toronto moves fast, and high-rise suites collect fine city dust on floor-to-ceiling glass, stainless kitchens, and engineered wood floors faster than most residents expect. We serve downtown condo owners, renters, Airbnb hosts, and small office suites from Harbourfront to Bloor.',
     propertyTypes: [
       'High-rise condominiums & loft conversions',
       'Studio, 1-bedroom, and 1+den urban apartments',
@@ -86,7 +86,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Can you work around condo elevator booking times for move-out cleans?',
         answer:
-          'Yes—mention your building’s move-out timeline in your request and we will verify provider timing before confirming your slot.',
+          'Yes. Mention your building’s move-out timeline in your request and we will verify provider timing before confirming your slot.',
       },
       {
         question: 'Do you clean King West and Financial District boutique offices?',
@@ -126,7 +126,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Can finished basements be included in North York house cleans?',
         answer:
-          'Yes—simply select the Finished Basement / Extra Area option in our calculator or booking form.',
+          'Yes. Simply select the Finished Basement / Extra Area option in our calculator or booking form.',
       },
     ],
   },
@@ -196,7 +196,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Can I book recurring biweekly house cleaning in The Kingsway?',
         answer:
-          'Yes—choose Biweekly in our calculator to preview recurring savings and submit your preferred day and time window.',
+          'Yes. Choose Biweekly in our calculator to preview recurring savings and submit your preferred day and time window.',
       },
     ],
   },
@@ -231,7 +231,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Is Leaside included in East York coverage?',
         answer:
-          'Yes—we cover Leaside, Pape Village, Woodbine Heights, and all surrounding East York pockets.',
+          'Yes. We cover Leaside, Pape Village, Woodbine Heights, and all surrounding East York pockets.',
       },
     ],
   },
@@ -266,7 +266,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Can I request extra attention for kitchen stone countertops or glass showers?',
         answer:
-          'Yes—add any surface notes in the Additional Instructions box so your confirmed scope reflects your priorities.',
+          'Yes. Add any surface notes in the Additional Instructions box so your confirmed scope reflects your priorities.',
       },
     ],
   },
@@ -289,7 +289,7 @@ export const LOCATIONS: LocationItem[] = [
     areaNotes:
       'We confirm exact provider coverage and preferred weekday or weekend windows manually before finalising every York appointment.',
     pricingGuidance:
-      'Flat-rate indicative CAD quotes keep pricing clear before you commit—no surprise hourly meter.',
+      'Flat-rate indicative CAD quotes keep pricing clear before you commit, with no surprise hourly meter.',
     recommendedServiceSlugs: ['house-cleaning', 'apartment-cleaning', 'deep-cleaning', 'move-out-cleaning', 'spring-cleaning'],
     relatedLocationSlugs: ['toronto', 'etobicoke', 'midtown-toronto', 'north-york'],
     faqs: [
@@ -336,7 +336,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Can I schedule recurring weekly or biweekly cleaning in Mississauga?',
         answer:
-          'Yes—weekly, biweekly, and monthly frequencies are available on eligible residential and small-office plans.',
+          'Yes. Weekly, biweekly, and monthly frequencies are available on eligible residential and small-office plans.',
       },
     ],
   },
@@ -371,7 +371,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Do I have to pay online when submitting a Brampton request?',
         answer:
-          'No. No online payment is collected on our website—final price and payment arrangements are shared before you accept your booking.',
+          'No. No online payment is collected on our website; final price and payment arrangements are shared before you accept your booking.',
       },
     ],
   },
@@ -406,7 +406,7 @@ export const LOCATIONS: LocationItem[] = [
       {
         question: 'Is Vaughan Metropolitan Centre condo cleaning available?',
         answer:
-          'Yes—choose Condo in our pricing calculator and let us know your building concierge details during confirmation.',
+          'Yes. Choose Condo in our pricing calculator and let us know your building concierge details during confirmation.',
       },
     ],
   },
@@ -429,14 +429,14 @@ export const LOCATIONS: LocationItem[] = [
     areaNotes:
       'We verify York Region coverage for each Markham request and confirm final quote, payment details, and arrival window directly with you.',
     pricingGuidance:
-      'Preview indicative CAD rates in our centralized calculator—with optional extras for oven, refrigerator, interior windows, and finished basements.',
+      'Preview indicative CAD rates in our centralized calculator, with optional extras for oven, refrigerator, interior windows, and finished basements.',
     recommendedServiceSlugs: ['house-cleaning', 'condo-cleaning', 'deep-cleaning', 'move-in-cleaning', 'small-office-cleaning'],
     relatedLocationSlugs: ['richmond-hill', 'vaughan', 'scarborough', 'north-york'],
     faqs: [
       {
         question: 'Do you cover Unionville, Cornell, and Downtown Markham?',
         answer:
-          'Yes—submit your request with your neighbourhood noted and we will verify provider availability and confirm your appointment.',
+          'Yes. Submit your request with your neighbourhood noted and we will verify provider availability and confirm your appointment.',
       },
       {
         question: 'Are supplies and equipment brought to Markham appointments?',

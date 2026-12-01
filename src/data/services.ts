@@ -50,8 +50,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'House Cleaning',
     category: 'Residential',
     shortSummary: 'Consistent general cleaning tailored to detached, semi-detached, and townhouse homes across the GTA.',
-    heroImage: SITE_IMAGES.heroHome,
-    heroImageAlt: 'Sunlit freshly cleaned Toronto house living room and open kitchen',
+    heroImage: SITE_IMAGES.happyHomeowners,
+    heroImageAlt: 'Relaxed Toronto homeowners enjoying coffee in their freshly cleaned living room',
     heroDescription:
       'Keep your entire home fresh, orderly, and ready for busy weekdays or weekend guests. Our house cleaning service covers kitchens, bathrooms, bedrooms, living areas, stairs, and entryways on a one-time or recurring schedule.',
     defaultPropertyType: 'house',
@@ -225,7 +225,7 @@ export const SERVICES: ServiceItem[] = [
       {
         question: 'How is deep cleaning different from standard cleaning?',
         answer:
-          'Standard cleaning maintains already-tidy surfaces. Deep cleaning focuses on built-up dust and grime—including baseboards, door frames, heavy bathroom scale, cabinet fronts, and detailed kitchen degreasing.',
+          'Standard cleaning maintains already-tidy surfaces. Deep cleaning focuses on built-up dust and grime, including baseboards, door frames, heavy bathroom scale, cabinet fronts, and detailed kitchen degreasing.',
       },
       {
         question: 'Should I book a deep clean before starting biweekly visits?',
@@ -276,7 +276,7 @@ export const SERVICES: ServiceItem[] = [
       {
         question: 'Does spring cleaning include decluttering closets?',
         answer:
-          'No—we focus strictly on cleaning rather than decluttering or home organisation. Clearing floors and counters beforehand helps the cleaning team cover more detail.',
+          'No. We focus strictly on cleaning rather than decluttering or home organisation. Clearing floors and counters beforehand helps the cleaning team cover more detail.',
       },
     ],
   },
@@ -493,7 +493,7 @@ export const SERVICES: ServiceItem[] = [
       'Finished basement renovation cleanup',
     ],
     pricingGuidance:
-      'Post-construction jobs vary widely depending on renovation dust levels and square footage. Calculator figures are indicative starting ranges—we always review scope details before confirming suitability and final pricing.',
+      'Post-construction jobs vary widely depending on renovation dust levels and square footage. Calculator figures are indicative starting ranges, and we always review scope details before confirming suitability and final pricing.',
     checklistSlug: 'deep-cleaning-checklist',
     relatedServiceSlugs: ['deep-cleaning', 'move-in-cleaning', 'small-office-cleaning'],
     faqs: [
@@ -514,8 +514,8 @@ export const SERVICES: ServiceItem[] = [
     name: 'Small Office Cleaning',
     category: 'Commercial',
     shortSummary: 'Tidy, dependable workspace cleaning for small Toronto professional offices, studios, and clinics.',
-    heroImage: SITE_IMAGES.smallOffice,
-    heroImageAlt: 'Immaculately cleaned small Toronto professional office with oak desks and glass partitions',
+    heroImage: SITE_IMAGES.officeSpecialist,
+    heroImageAlt: 'Toronto cleaning specialist wiping a sunlit oak conference table in a downtown office',
     heroDescription:
       'A clean workspace supports focus and leaves a composed impression on clients. Our small office cleaning serves boutique professional suites, studios, and agencies across the GTA with flexible weekly, biweekly, or one-time care.',
     defaultPropertyType: 'small-office',
@@ -559,10 +559,10 @@ export const SERVICES: ServiceItem[] = [
     name: 'Commercial Cleaning',
     category: 'Commercial',
     shortSummary: 'Consistent front-of-house and backroom upkeep for retail shops, showrooms, and small local businesses.',
-    heroImage: SITE_IMAGES.smallOffice,
-    heroImageAlt: 'Clean modern Toronto commercial space with polished floors and glass front',
+    heroImage: SITE_IMAGES.officeSpecialist,
+    heroImageAlt: 'Cleaning specialist maintaining a bright downtown Toronto commercial space',
     heroDescription:
-      'Designed specifically for small GTA commercial premises—including retail boutiques, showrooms, and neighbourhood service shops. We keep customer-facing floors, display surfaces, washrooms, and glass spotless (industrial sites excluded).',
+      'Designed specifically for small GTA commercial premises, including retail boutiques, showrooms, and neighbourhood service shops. We keep customer-facing floors, display surfaces, washrooms, and glass spotless (industrial sites excluded).',
     defaultPropertyType: 'small-office',
     defaultCleaningType: 'commercial',
     suitableFor: [

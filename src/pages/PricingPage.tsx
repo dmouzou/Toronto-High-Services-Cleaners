@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { PricingBlueprintIllustration } from '../components/Illustrations';
 import { PricingCalculator } from '../components/PricingCalculator';
 import { Breadcrumbs, FaqAccordion } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
@@ -25,18 +26,23 @@ export const PricingPage: React.FC = () => {
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Pricing & Calculator' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              Flat-Rate Pricing Model &middot; Canadian Dollars (CAD)
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Clear pricing expectations before you book
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              We use indicative flat-rate pricing based on property size, bedrooms, bathrooms,
-              cleaning depth, and any optional extras you choose. Final pricing and payment
-              arrangements are always confirmed with you before an appointment is scheduled.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                Flat-Rate Pricing Model &middot; Canadian Dollars (CAD)
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Clear pricing expectations before you book
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                We use indicative flat-rate pricing based on property size, bedrooms, bathrooms,
+                cleaning depth, and any optional extras you choose. Final pricing and payment
+                arrangements are always confirmed with you before an appointment is scheduled.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <PricingBlueprintIllustration className="w-full max-w-[320px] h-auto" />
+            </div>
           </div>
         </div>
       </section>

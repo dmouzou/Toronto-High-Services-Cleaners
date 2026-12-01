@@ -46,7 +46,7 @@ export function getLegalDocs(overrides?: {
           bullets: [
             'Contact details: full name, email address, and telephone number.',
             'Property & service details: property type, bedrooms, bathrooms, approximate square footage, requested service, extras, preferred date/time window, and optional instructions.',
-            'Full property address and access details: collected only during direct follow-up when confirming an appointment—not required in the initial website request form.',
+            'Full property address and access details: collected only during direct follow-up when confirming an appointment, not required in the initial website request form.',
             'Basic website analytics interactions (where consent applies) to improve usability and service coverage.',
           ],
         },
@@ -95,7 +95,7 @@ export function getLegalDocs(overrides?: {
         {
           heading: '1. Booking Requests & Confirmation',
           paragraphs: [
-            `Submitting a form on the ${businessName} website sends a cleaning request—it does not create an automatically confirmed appointment. After receiving your request, we contact you to verify property details, check availability, and provide your final quote and applicable payment arrangements.`,
+            `Submitting a form on the ${businessName} website sends a cleaning request; it does not create an automatically confirmed appointment. After receiving your request, we contact you to verify property details, check availability, and provide your final quote and applicable payment arrangements.`,
             'An appointment is confirmed only after both parties explicitly agree on the final service scope, date/time window, pricing, and payment terms.',
           ],
         },
@@ -108,7 +108,7 @@ export function getLegalDocs(overrides?: {
         {
           heading: '3. Service Scope & Exclusions',
           paragraphs: [
-            'Cleaning providers bring their own standard cleaning supplies and equipment. Excluded services—including senior personal care, decluttering and home organisation, industrial cleaning, and unapproved specialist restoration (biohazard, mould, flood/fire)—are outside our scope.',
+            'Cleaning providers bring their own standard cleaning supplies and equipment. Excluded services, including senior personal care, decluttering and home organisation, industrial cleaning, and unapproved specialist restoration (biohazard, mould, flood/fire), are outside our scope.',
             'We reserve the right to decline any request for which suitable provider availability or safe working conditions cannot be confirmed.',
           ],
         },
@@ -154,7 +154,7 @@ export function getLegalDocs(overrides?: {
       slug: 'satisfaction-guarantee',
       title: 'Satisfaction Guarantee',
       subtitle: 'Our transparent approach to addressing service concerns after a completed appointment.',
-      lastUpdated: 'March 2026 (Proposed policy — final commercial wording confirmed at booking)',
+      lastUpdated: 'March 2026 (Proposed policy; final commercial wording confirmed at booking)',
       sections: [
         {
           heading: '1. Our Commitment to Careful Follow-Through',

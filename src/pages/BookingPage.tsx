@@ -7,6 +7,7 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
+import { BookingJourneyIllustration, SparkleClusterAnimated } from '../components/Illustrations';
 import { Breadcrumbs } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { LOCATIONS } from '../data/locations';
@@ -190,7 +191,7 @@ export const BookingPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Book a Cleaning — Submit a Quote & Availability Request"
+        title="Book a Cleaning | Submit a Quote & Availability Request"
         description="Submit a no-obligation cleaning request for Toronto and the GTA. No online payment required; we review your requirements and confirm final pricing before booking."
         path="/book"
       />
@@ -198,18 +199,34 @@ export const BookingPage: React.FC = () => {
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-10 sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Book a Cleaning' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              No Online Payment Required &middot; Manual Confirmation
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Request a cleaning appointment
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-[#77727A]">
-              Submitting this form sends your cleaning request to our team—it does not lock in an
-              instant booking. We will contact you to verify details, collect your full property
-              address, check availability, and provide your final quote before confirming.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-2 mb-2">
+                <p className="text-xs font-semibold text-[#E85D91]">
+                  No Online Payment Required &middot; Manual Confirmation
+                </p>
+                <SparkleClusterAnimated className="h-6 w-6 shrink-0" />
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Request a cleaning appointment
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-[#77727A]">
+                Submitting this form sends your cleaning request to our team; it does not lock in an
+                instant booking. We will contact you to verify details, collect your full property
+                address, check availability, and provide your final quote before confirming.
+              </p>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#F2D5E0] bg-white/80 p-4">
+                <BookingJourneyIllustration className="w-full h-auto" />
+                <div className="mt-2 grid grid-cols-4 text-center text-[11px] font-medium text-[#77727A]">
+                  <span>Estimate</span>
+                  <span>Request</span>
+                  <span>Confirm</span>
+                  <span>Clean</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -529,7 +546,7 @@ export const BookingPage: React.FC = () => {
                         htmlFor="book-area"
                         className="block text-sm font-semibold text-[#25232A] mb-1.5"
                       >
-                        GTA Area / Municipality (Optional — full street address collected later)
+                        GTA Area / Municipality (Optional; full street address collected later)
                       </label>
                       <select
                         id="book-area"
@@ -653,7 +670,7 @@ export const BookingPage: React.FC = () => {
                     3. Your Contact Details
                   </legend>
                   <p className="text-xs text-[#77727A]">
-                    No full street address is required right now—we collect your exact address once
+                    No full street address is required right now; we collect your exact address once
                     we contact you to confirm availability.
                   </p>
 

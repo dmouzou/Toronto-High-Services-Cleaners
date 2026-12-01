@@ -15,8 +15,8 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+const PORT = IS_PROD ? Number(process.env.PORT) || 3000 : 3000;
 
 // Sliding-window in-memory rate limiter per IP
 interface RateBucket {
@@ -300,7 +300,7 @@ async function createServer() {
 
     const internalEmail = {
       to: process.env.BUSINESS_NOTIFICATION_EMAIL || businessEmail,
-      subject: `[New Cleaning Request ${referenceId}] ${estimate.serviceLabel} — ${fullName}`,
+      subject: `[New Cleaning Request ${referenceId}] ${estimate.serviceLabel} - ${fullName}`,
       sentAt: submittedAt,
       bodyLines: [
         `Reference ID: ${referenceId}`,
@@ -337,7 +337,7 @@ async function createServer() {
 
     const customerEmail = {
       to: email,
-      subject: `We received your cleaning request (${referenceId}) — Toronto High Service Cleaners`,
+      subject: `We received your cleaning request (${referenceId}) - Toronto High Service Cleaners`,
       sentAt: submittedAt,
       bodyLines: [
         `Hi ${fullName},`,
@@ -441,7 +441,7 @@ async function createServer() {
         'Thank you for contacting Toronto High Service Cleaners! We have received your message and will respond during business hours.',
       emailPreview: {
         to: businessEmail,
-        subject: `[Website Enquiry ${referenceId}] ${topic} — ${name}`,
+        subject: `[Website Enquiry ${referenceId}] ${topic} - ${name}`,
         sentAt,
         bodyLines: [
           `Reference: ${referenceId}`,
@@ -456,20 +456,84 @@ async function createServer() {
     });
   });
 
+const ADMIN_ALLOWED_HOSTS = new Set(
+  (process.env.ADMIN_ALLOWED_HOSTS || 'admin.torontohighservicecleaners.ca,manager.torontohighservicecleaners.ca')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean)
+);
+
+function isAdminDomainRequest(req: Request): boolean {
+  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const hostnameOnly = rawHost.replace(/:\d+$/, '');
+  return ADMIN_ALLOWED_HOSTS.has(hostnameOnly);
+}
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    // Enforce strict domain separation before Vite serves HTML
+    app.use(async (req: Request, res: Response, next) => {
+      const isAdminHost = isAdminDomainRequest(req);
+      const isAdminPath =
+        req.path === '/admin' ||
+        req.path === '/admin.html' ||
+        req.path.startsWith('/admin/') ||
+        req.path.startsWith('/src/admin/');
+      if (!isAdminHost && isAdminPath) {
+        res.status(404).send('Not Found');
+        return;
+      }
+      if (isAdminHost && req.method === 'GET' && !req.path.startsWith('/api/') && !req.path.includes('.')) {
+        try {
+          const adminHtmlPath = path.resolve(__dirname, 'admin.html');
+          const rawHtml = fs.readFileSync(adminHtmlPath, 'utf-8');
+          const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+          res
+            .status(200)
+            .set({ 'Content-Type': 'text/html', 'X-Robots-Tag': 'noindex, nofollow' })
+            .end(transformed);
+          return;
+        } catch (err) {
+          next(err);
+          return;
+        }
+      }
+      next();
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+
+    // Block direct admin paths on the public domain
+    app.use((req: Request, res: Response, next) => {
+      const isAdminPath =
+        req.path === '/admin' || req.path === '/admin.html' || req.path.startsWith('/admin/');
+      if (!isAdminDomainRequest(req) && isAdminPath) {
+        res.status(404).send('Not Found');
+        return;
+      }
+      next();
+    });
+
     app.use(express.static(distDir, { index: false }));
-    app.get('*', (_req: Request, res: Response) => {
-      const indexPath = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
+    app.get('*', (req: Request, res: Response) => {
+      const adminHost = isAdminDomainRequest(req);
+      const targetFile = adminHost ? 'admin.html' : 'index.html';
+      const targetPath = path.join(distDir, targetFile);
+      if (fs.existsSync(targetPath)) {
+        if (adminHost) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.sendFile(targetPath);
       } else {
         res.status(404).send('Application build not found.');
       }

@@ -1,5 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { DEFAULT_SITE_CONFIG, type SiteConfig } from '../data/siteConfig';
+import {
+  DEFAULT_SITE_CONFIG,
+  mergeStoredConfig,
+  type SiteConfig,
+} from '../data/siteConfig';
 import type { PricingInput } from '../shared/pricing';
 
 const CONFIG_STORAGE_KEY = 'thsc_site_config_v1';
@@ -35,13 +39,11 @@ export const DEFAULT_BOOKING_DRAFT: BookingDraft = {
 
 interface SiteContextValue {
   config: SiteConfig;
-  updateConfig: (updater: (prev: SiteConfig) => SiteConfig) => void;
-  resetConfig: () => void;
   bookingDraft: BookingDraft;
   updateBookingDraft: (patch: Partial<BookingDraft>) => void;
   resetBookingDraft: () => void;
-  isManagerOpen: boolean;
-  setManagerOpen: (open: boolean) => void;
+  isCookieSettingsOpen: boolean;
+  setCookieSettingsOpen: (open: boolean) => void;
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -52,34 +54,11 @@ function loadStoredConfig(): SiteConfig {
     const raw = window.localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!raw) return DEFAULT_SITE_CONFIG;
     const parsed = JSON.parse(raw) as Partial<SiteConfig>;
-    return {
-      ...DEFAULT_SITE_CONFIG,
-      ...parsed,
-      pricing: {
-        ...DEFAULT_SITE_CONFIG.pricing,
-        ...(parsed.pricing || {}),
-        propertyBasePrices: {
-          ...DEFAULT_SITE_CONFIG.pricing.propertyBasePrices,
-          ...(parsed.pricing?.propertyBasePrices || {}),
-        },
-        cleaningTypeMultipliers: {
-          ...DEFAULT_SITE_CONFIG.pricing.cleaningTypeMultipliers,
-          ...(parsed.pricing?.cleaningTypeMultipliers || {}),
-        },
-        frequencyDiscounts: {
-          ...DEFAULT_SITE_CONFIG.pricing.frequencyDiscounts,
-          ...(parsed.pricing?.frequencyDiscounts || {}),
-        },
-      },
-      enabledServices: {
-        ...DEFAULT_SITE_CONFIG.enabledServices,
-        ...(parsed.enabledServices || {}),
-      },
-      enabledLocations: {
-        ...DEFAULT_SITE_CONFIG.enabledLocations,
-        ...(parsed.enabledLocations || {}),
-      },
-    };
+    const merged = mergeStoredConfig(parsed);
+    if (parsed.contentRevision !== merged.contentRevision) {
+      window.localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return DEFAULT_SITE_CONFIG;
   }
@@ -97,17 +76,9 @@ function loadStoredDraft(): BookingDraft {
 }
 
 export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [config, setConfig] = useState<SiteConfig>(loadStoredConfig);
+  const [config] = useState<SiteConfig>(loadStoredConfig);
   const [bookingDraft, setBookingDraft] = useState<BookingDraft>(loadStoredDraft);
-  const [isManagerOpen, setManagerOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
-    } catch {
-      // Ignore storage quota issues gracefully
-    }
-  }, [config]);
+  const [isCookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -116,19 +87,6 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Ignore storage errors gracefully
     }
   }, [bookingDraft]);
-
-  const updateConfig = useCallback((updater: (prev: SiteConfig) => SiteConfig) => {
-    setConfig((prev) => updater(prev));
-  }, []);
-
-  const resetConfig = useCallback(() => {
-    setConfig(DEFAULT_SITE_CONFIG);
-    try {
-      window.localStorage.removeItem(CONFIG_STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-  }, []);
 
   const updateBookingDraft = useCallback((patch: Partial<BookingDraft>) => {
     setBookingDraft((prev) => ({ ...prev, ...patch }));
@@ -142,13 +100,11 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <SiteContext.Provider
       value={{
         config,
-        updateConfig,
-        resetConfig,
         bookingDraft,
         updateBookingDraft,
         resetBookingDraft,
-        isManagerOpen,
-        setManagerOpen,
+        isCookieSettingsOpen,
+        setCookieSettingsOpen,
       }}
     >
       {children}

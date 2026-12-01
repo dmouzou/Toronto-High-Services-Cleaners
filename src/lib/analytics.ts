@@ -9,7 +9,11 @@ export type AnalyticsEventName =
   | 'email_click'
   | 'service_page_view'
   | 'location_page_view'
-  | 'blog_article_view';
+  | 'blog_article_view'
+  | 'checklist_pdf_download'
+  | 'first_visit_contact_dialog_shown'
+  | 'first_visit_contact_dialog_dismissed'
+  | 'first_visit_contact_dialog_cta';
 
 export interface AnalyticsEventRecord {
   name: AnalyticsEventName;
@@ -17,6 +21,7 @@ export interface AnalyticsEventRecord {
   timestamp: string;
 }
 
+const COOKIE_CONSENT_KEY = 'thsc_cookie_consent_v1';
 const recentEvents: AnalyticsEventRecord[] = [];
 
 declare global {
@@ -25,10 +30,25 @@ declare global {
   }
 }
 
+export function hasAnalyticsConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem(COOKIE_CONSENT_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { analytics?: boolean };
+    return parsed.analytics === true;
+  } catch {
+    return false;
+  }
+}
+
 export function trackEvent(
   name: AnalyticsEventName,
   payload: Record<string, string | number | boolean> = {}
 ): void {
+  if (!hasAnalyticsConsent()) {
+    return;
+  }
   const record: AnalyticsEventRecord = {
     name,
     payload,

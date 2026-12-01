@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
+  Cookie,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
   Phone,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
@@ -17,7 +17,7 @@ import { Link, useRouter } from '../lib/router';
 import { BrandLogo } from './BrandLogo';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { config, setManagerOpen } = useSite();
+  const { config, setCookieSettingsOpen } = useSite();
   const { pathname } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<'services' | 'resources' | null>(null);
@@ -552,11 +552,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </p>
             <button
               type="button"
-              onClick={() => setManagerOpen(true)}
+              onClick={() => setCookieSettingsOpen(true)}
               className="inline-flex items-center gap-1.5 self-start sm:self-auto font-medium text-[#25232A] hover:text-[#D9364F] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#E85D91]" aria-hidden="true" />
-              <span>Site Manager</span>
+              <Cookie className="h-3.5 w-3.5 text-[#E85D91]" aria-hidden="true" />
+              <span>Cookie Settings</span>
             </button>
           </div>
         </div>

@@ -1,5 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, ClipboardList, PlusCircle, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ClipboardList,
+  Download,
+  Lightbulb,
+  PlusCircle,
+  Search,
+} from 'lucide-react';
+import {
+  ChecklistRevealIllustration,
+  HomeCareEditorialIllustration,
+  JournalReadingIllustration,
+} from '../components/Illustrations';
 import { Breadcrumbs, SafeImage } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import type { BlogArticle } from '../data/blog';
@@ -7,6 +20,7 @@ import { CHECKLISTS, getChecklistBySlug } from '../data/checklists';
 import { getGuideBySlug, GUIDES } from '../data/guides';
 import { getLegalDocs, type LegalDoc } from '../data/legal';
 import { trackEvent } from '../lib/analytics';
+import { downloadChecklistPdf } from '../lib/checklistPdf';
 import { Link } from '../lib/router';
 import { SeoHead } from '../lib/seo';
 
@@ -14,56 +28,92 @@ import { SeoHead } from '../lib/seo';
    9 CLEANING CHECKLIST PAGES (PRD Section 6.3)
    ========================================================= */
 
-export const ChecklistsIndexPage: React.FC = () => (
-  <>
-    <SeoHead
-      title="Cleaning Checklists — Standard Tasks vs Optional Extras"
-      description="Explore all 9 room-by-room cleaning checklists covering house, condo, apartment, deep, spring, move-in, move-out, Airbnb, and office cleaning in Toronto."
-      path="/checklists"
-    />
-    <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cleaning Checklists' }]} />
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[#E85D91] mb-2">9 Interactive Checklists</p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-            Room-by-room cleaning checklists
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-            Every checklist distinguishes typical standard included tasks from selectable optional
-            extras so you know exactly what to expect before confirming an appointment.
-          </p>
-        </div>
-      </div>
-    </section>
+export const ChecklistsIndexPage: React.FC = () => {
+  const { config } = useSite();
 
-    <section className="bg-white py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {CHECKLISTS.map((cl) => (
-          <Link
-            key={cl.slug}
-            to={`/checklists/${cl.slug}`}
-            className="group rounded-xl border border-[#ECE6EA] bg-white p-6 hover:border-[#E85D91] transition-colors flex flex-col justify-between"
-          >
-            <div>
-              <ClipboardList className="h-5 w-5 text-[#E85D91] mb-3" aria-hidden="true" />
-              <h2 className="font-display text-2xl font-semibold text-[#25232A] group-hover:text-[#D9364F]">
-                {cl.title}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#77727A]">{cl.summary}</p>
+  return (
+    <>
+      <SeoHead
+        title="Cleaning Checklists | Standard Tasks vs Optional Extras"
+        description="Explore all 9 room-by-room cleaning checklists covering house, condo, apartment, deep, spring, move-in, move-out, Airbnb, and office cleaning in Toronto."
+        path="/checklists"
+      />
+      <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cleaning Checklists' }]} />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                9 Interactive &amp; Printable PDF Checklists
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Room-by-room cleaning checklists
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Every checklist distinguishes typical standard included tasks from selectable optional
+                extras so you know exactly what to expect before confirming an appointment. View
+                online or download any checklist as a printable PDF.
+              </p>
             </div>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F]">
-              <span>Open checklist</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  </>
-);
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <ChecklistRevealIllustration className="w-full max-w-[240px] h-auto" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {CHECKLISTS.map((cl) => (
+            <div
+              key={cl.slug}
+              className="group rounded-xl border border-[#ECE6EA] bg-white p-6 hover:border-[#E85D91] transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <ClipboardList className="h-5 w-5 text-[#E85D91] mb-3" aria-hidden="true" />
+                <h2 className="font-display text-2xl font-semibold text-[#25232A] group-hover:text-[#D9364F]">
+                  <Link to={`/checklists/${cl.slug}`}>{cl.title}</Link>
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#77727A]">{cl.summary}</p>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECE6EA] pt-4">
+                <Link
+                  to={`/checklists/${cl.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F] hover:underline underline-offset-4"
+                >
+                  <span>Open checklist</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadChecklistPdf(cl, {
+                      businessName: config.businessName,
+                      phoneDisplay: config.phoneDisplay,
+                      email: config.email,
+                      includeCheckedState: false,
+                    });
+                    trackEvent('checklist_pdf_download', {
+                      checklistSlug: cl.slug,
+                      source: 'index',
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECE6EA] bg-[#FAF8F9] px-3 py-1.5 text-xs font-semibold text-[#25232A] hover:border-[#E85D91] hover:bg-[#FFF3F7] hover:text-[#D9364F] transition-colors cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+};
 
 export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const { config } = useSite();
   const checklist = getChecklistBySlug(slug);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
@@ -88,10 +138,27 @@ export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const toggle = (key: string) =>
     setCheckedTasks((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const checkedCount = Object.values(checkedTasks).filter(Boolean).length;
+
+  const handleDownloadPdf = (includeCheckedState: boolean) => {
+    downloadChecklistPdf(checklist, {
+      businessName: config.businessName,
+      phoneDisplay: config.phoneDisplay,
+      email: config.email,
+      checkedTasks,
+      includeCheckedState,
+    });
+    trackEvent('checklist_pdf_download', {
+      checklistSlug: checklist.slug,
+      source: 'detail',
+      includeCheckedState,
+    });
+  };
+
   return (
     <>
       <SeoHead
-        title={`${checklist.title} — Toronto High Service Cleaners`}
+        title={`${checklist.title} | Toronto High Service Cleaners`}
         description={checklist.summary}
         path={`/checklists/${checklist.slug}`}
       />
@@ -104,14 +171,38 @@ export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               { label: checklist.title },
             ]}
           />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              Standard Tasks vs Optional Extras
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              {checklist.title}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">{checklist.summary}</p>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                Standard Tasks vs Optional Extras
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                {checklist.title}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">{checklist.summary}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleDownloadPdf(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#25232A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#D9364F] transition-colors cursor-pointer"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {checkedCount > 0 ? 'Download PDF (With Checkmarks)' : 'Download PDF Checklist'}
+                </span>
+              </button>
+              {checkedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(false)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECE6EA] bg-white px-4 py-3 text-xs font-semibold text-[#25232A] hover:border-[#E85D91] hover:text-[#D9364F] transition-colors cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Blank PDF</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -120,7 +211,8 @@ export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8 space-y-8">
             <p className="text-xs text-[#77727A]">
-              Tip: Click any item below to check off tasks as you plan or prepare your property.
+              Tip: Click any item below to check off tasks as you plan or prepare your property. Your
+              checked progress can be saved directly into the downloaded PDF.
             </p>
             {checklist.sections.map((section) => (
               <div key={section.area} className="rounded-2xl border border-[#ECE6EA] p-6">
@@ -183,6 +275,14 @@ export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 {checklist.notes}
               </p>
               <div className="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(true)}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#25232A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1B1922] transition-colors cursor-pointer"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download Checklist PDF</span>
+                </button>
                 <Link
                   to="/book"
                   className="flex w-full items-center justify-center rounded-lg bg-[#D9364F] px-5 py-3 text-sm font-semibold text-white hover:bg-[#BD2840]"
@@ -211,22 +311,27 @@ export const ChecklistDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 export const GuidesIndexPage: React.FC = () => (
   <>
     <SeoHead
-      title="Toronto Cleaning Guides — Frequency, Supplies & Prices"
+      title="Toronto Cleaning Guides | Frequency, Supplies & Prices"
       description="Practical GTA cleaning guides covering cleaning frequency, supplies brought by providers, and transparent flat-rate CAD pricing."
       path="/guides"
     />
     <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cleaning Guides' }]} />
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[#E85D91] mb-2">Practical Planning Guides</p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-            Toronto cleaning guides
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-            Clear, useful handbooks to help you decide how often to schedule, what supplies are
-            brought, and how indicative CAD pricing works.
-          </p>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold text-[#E85D91] mb-2">Practical Planning Guides</p>
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+              Toronto cleaning guides
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+              Clear, useful handbooks to help you decide how often to schedule, what supplies are
+              brought, and how indicative CAD pricing works.
+            </p>
+          </div>
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <HomeCareEditorialIllustration className="w-full max-w-[320px] h-auto" />
+          </div>
         </div>
       </div>
     </section>
@@ -278,7 +383,7 @@ export const GuideDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   return (
     <>
       <SeoHead
-        title={`${guide.title} — Toronto High Service Cleaners`}
+        title={`${guide.title} | Toronto High Service Cleaners`}
         description={guide.summary}
         path={`/guides/${guide.slug}`}
       />
@@ -382,24 +487,29 @@ export const BlogIndexPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Toronto Cleaning Blog — Costs, Checklists & Home Care Tips"
-        description="Read practical articles written for Toronto and GTA homeowners, condo residents, tenants, and Airbnb hosts—covering CAD cleaning costs, checklists, and moving prep."
+        title="Toronto Cleaning Blog | Costs, Checklists & Home Care Tips"
+        description="Read practical articles written for Toronto and GTA homeowners, condo residents, tenants, and Airbnb hosts, covering CAD cleaning costs, checklists, and moving prep."
         path="/blog"
       />
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Blog' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              Toronto Cleaning Journal &middot; {config.blogArticles.length} Articles
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Practical cleaning advice for GTA homes
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              Original Toronto-focused guides on indicative cleaning rates, deep vs. standard
-              scopes, tenant move-out checklists, and short-term rental preparation.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                Toronto Cleaning Journal &middot; {config.blogArticles.length} In-Depth Articles
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Practical cleaning advice for GTA homes
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Comprehensive Toronto-focused guides on indicative CAD cleaning rates, deep vs.
+                standard scopes, tenant move-out checklists, and short-term rental preparation.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <JournalReadingIllustration className="w-full max-w-[270px] h-auto" />
+            </div>
           </div>
         </div>
       </section>
@@ -561,6 +671,7 @@ export const BlogArticlePage: React.FC<{ slug: string }> = ({ slug }) => {
         title={article.title}
         description={article.excerpt}
         path={`/blog/${article.slug}`}
+        canonicalUrl={article.canonicalUrl}
         ogType="article"
         jsonLd={articleJsonLd}
       />
@@ -599,14 +710,43 @@ export const BlogArticlePage: React.FC<{ slug: string }> = ({ slug }) => {
             />
           </div>
 
-          <div className="space-y-9">
-            {article.sections.map((sec) => (
-              <section key={sec.heading} className="space-y-4">
+          {/* Article Table of Contents */}
+          {article.sections.length > 2 && (
+            <nav
+              aria-label="Article table of contents"
+              className="rounded-xl border border-[#ECE6EA] bg-[#FFF3F7]/45 p-5 sm:p-6"
+            >
+              <p className="text-xs font-semibold text-[#E85D91] mb-3">In this article</p>
+              <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#25232A]">
+                {article.sections.map((sec, idx) => (
+                  <li key={sec.heading}>
+                    <a
+                      href={`#section-${idx + 1}`}
+                      className="inline-flex items-baseline gap-2 hover:text-[#D9364F] transition-colors"
+                    >
+                      <span className="text-xs font-semibold text-[#E85D91] tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}.
+                      </span>
+                      <span>{sec.heading}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
+          <div className="space-y-10">
+            {article.sections.map((sec, idx) => (
+              <section
+                key={sec.heading}
+                id={`section-${idx + 1}`}
+                className="scroll-mt-24 space-y-4"
+              >
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#25232A]">
                   {sec.heading}
                 </h2>
                 {sec.paragraphs.map((p) => (
-                  <p key={p} className="text-base leading-[1.75] text-[#25232A]/90">
+                  <p key={p} className="text-base leading-[1.8] text-[#25232A]/90">
                     {p}
                   </p>
                 ))}
@@ -622,6 +762,48 @@ export const BlogArticlePage: React.FC<{ slug: string }> = ({ slug }) => {
                       </li>
                     ))}
                   </ul>
+                )}
+                {sec.table && (
+                  <div className="mt-4 overflow-x-auto rounded-xl border border-[#ECE6EA] bg-white">
+                    <table className="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr className="border-b border-[#ECE6EA] bg-[#FFF3F7]/75 text-xs font-semibold text-[#25232A]">
+                          {sec.table.headers.map((h) => (
+                            <th key={h} className="px-4 py-3 whitespace-nowrap">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ECE6EA]">
+                        {sec.table.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-[#FFF3F7]/30">
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-4 py-3 align-top ${
+                                  cIdx === 0
+                                    ? 'font-semibold text-[#25232A]'
+                                    : 'text-[#77727A] tabular-nums'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {sec.tip && (
+                  <div className="mt-4 rounded-xl border border-[#F2D5E0] bg-[#FFF3F7]/70 p-5 flex items-start gap-3">
+                    <Lightbulb className="h-5 w-5 shrink-0 text-[#D9364F] mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#25232A]">{sec.tip.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[#77727A]">{sec.tip.body}</p>
+                    </div>
+                  </div>
                 )}
               </section>
             ))}

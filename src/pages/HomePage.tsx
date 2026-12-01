@@ -8,7 +8,14 @@ import {
   Phone,
   Sparkles,
 } from 'lucide-react';
+import {
+  BookingJourneyIllustration,
+  ChecklistRevealIllustration,
+  GtaSkylineIllustration,
+  SparkleClusterAnimated,
+} from '../components/Illustrations';
 import { PricingCalculator } from '../components/PricingCalculator';
+import { RevealSection } from '../components/RevealSection';
 import { FaqAccordion, RatingStars, SafeImage } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { CHECKLISTS } from '../data/checklists';
@@ -16,6 +23,7 @@ import { GUIDES } from '../data/guides';
 import { SITE_IMAGES } from '../data/images';
 import { LOCATIONS } from '../data/locations';
 import { SERVICES } from '../data/services';
+import { computeReviewMetrics } from '../data/siteConfig';
 import { trackEvent } from '../lib/analytics';
 import { Link } from '../lib/router';
 import { SeoHead } from '../lib/seo';
@@ -24,6 +32,7 @@ import { formatCAD, getIndicativeStartingPrice } from '../shared/pricing';
 export const HomePage: React.FC = () => {
   const { config } = useSite();
   const [serviceTab, setServiceTab] = useState<'All' | 'Residential' | 'Commercial'>('All');
+  const [showMoreReviews, setShowMoreReviews] = useState(false);
 
   const enabledServices = SERVICES.filter((s) => config.enabledServices[s.slug] !== false);
   const filteredServices =
@@ -32,7 +41,14 @@ export const HomePage: React.FC = () => {
       : enabledServices.filter((s) => s.category === serviceTab);
 
   const enabledLocations = LOCATIONS.filter((l) => config.enabledLocations[l.slug] !== false);
-  const featuredReviews = config.reviews.slice(0, 3);
+  const featuredReviews = config.reviews.slice(0, showMoreReviews ? 12 : 6);
+  const {
+    averageRatingNumber,
+    averageRating,
+    averageClientSatisfaction,
+    averageServiceQuality,
+  } = computeReviewMetrics(config.reviews, config.serviceQualityScore);
+  const satisfiedClientsCount = config.satisfiedClientsCount ?? 1250;
   const homeFaqs = config.faqs.slice(0, 6);
 
   const faqSchema = {
@@ -57,21 +73,38 @@ export const HomePage: React.FC = () => {
         jsonLd={faqSchema}
       />
 
-      {/* 1. Hero Section (PRD Section 3.6 & 7.3) */}
-      <section className="relative bg-white border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-center">
-              <p className="text-sm font-semibold text-[#E85D91]">
-                Toronto &amp; Greater Toronto Area &middot; Residential &amp; Small Commercial
-              </p>
+      {/* 1. Full-Bleed Background Hero Header */}
+      <section className="relative overflow-hidden border-b border-[#ECE6EA] bg-white">
+        <div className="relative min-h-[520px] sm:min-h-[580px] lg:min-h-[630px] flex items-center">
+          <div className="absolute inset-0">
+            <SafeImage
+              src={SITE_IMAGES.heroCleanersBg}
+              alt="Uniformed Toronto High Service Cleaners team polishing a sunlit Toronto kitchen island"
+              fallbackTitle="Toronto High Service Cleaners"
+              eager
+              className="h-full w-full object-cover object-center lg:object-right"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/88 to-white/45 lg:from-white/95 lg:via-white/82 lg:to-white/10"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+            <RevealSection immediate distance={12} className="max-w-xl lg:max-w-[560px]">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-semibold text-[#D9364F]">
+                  Toronto &amp; Greater Toronto Area &middot; Residential &amp; Small Commercial
+                </p>
+                <SparkleClusterAnimated className="h-6 w-6 shrink-0" />
+              </div>
               <h1 className="mt-3 font-display text-[clamp(2.25rem,4.2vw,3.65rem)] font-semibold leading-[1.08] tracking-tight text-[#25232A]">
                 {config.tagline}
               </h1>
-              <p className="mt-5 max-w-xl text-base sm:text-[17px] leading-relaxed text-[#77727A]">
-                Explore clear flat-rate CAD estimates for houses, condos, apartments, move-in/move-out
-                turnovers, and small offices. Submit your request in minutes—we verify every detail
-                and confirm your final quote before scheduling.
+              <p className="mt-5 text-base sm:text-[17px] leading-relaxed text-[#3F3B45]">
+                Explore clear flat-rate CAD estimates for houses, condos, apartments,
+                move-in/move-out turnovers, and small offices. Submit your request in minutes, and
+                we will verify every detail and confirm your final quote before scheduling.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -85,67 +118,127 @@ export const HomePage: React.FC = () => {
                 <a
                   href={`tel:${config.phoneHref}`}
                   onClick={() => trackEvent('phone_click', { placement: 'hero' })}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#ECE6EA] bg-white px-5 py-3.5 text-sm font-semibold text-[#25232A] hover:border-[#E85D91] hover:bg-[#FFF3F7] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#ECE6EA] bg-white/95 px-5 py-3.5 text-sm font-semibold text-[#25232A] hover:border-[#E85D91] hover:bg-[#FFF3F7] transition-colors whitespace-nowrap"
                 >
                   <Phone className="h-4 w-4 text-[#E85D91]" aria-hidden="true" />
                   <span>Call Us</span>
                 </a>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] text-[#77727A]">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] font-medium text-[#3F3B45]">
                 <span>Supplies &amp; equipment included</span>
                 <span aria-hidden="true">&middot;</span>
                 <span>No online payment upfront</span>
                 <span aria-hidden="true">&middot;</span>
                 <span>Manual quote &amp; availability confirmation</span>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="h-full min-h-[300px] sm:min-h-[380px] overflow-hidden rounded-2xl border border-[#ECE6EA]">
-                <SafeImage
-                  src={SITE_IMAGES.heroHome}
-                  alt="Sunlit, freshly cleaned modern Toronto living room and kitchen"
-                  fallbackTitle="Toronto High Service Cleaners"
-                  eager
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
+            </RevealSection>
           </div>
+        </div>
 
-          {/* 2. Honest Trust Indicators Row (PRD Section 2.3 & 7.4 — zero unsupported claims) */}
-          <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#ECE6EA] pt-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: `${enabledLocations.length} GTA Service Areas`,
-                desc: 'Coverage across Toronto districts, Peel Region, and York Region subject to availability.',
-              },
-              {
-                title: 'Transparent CAD Estimates',
-                desc: 'Indicative flat-rate calculator upfront, followed by a clearly confirmed final quote.',
-              },
-              {
-                title: 'Supplies Brought Along',
-                desc: 'Providers arrive with standard residential and light-commercial cleaning supplies.',
-              },
-              {
-                title: '24-Hour Issue Follow-Up',
-                desc: 'Report any concern within 24 hours of completion for prompt review under our guarantee policy.',
-              },
-            ].map((item) => (
-              <div key={item.title} className="space-y-1">
-                <h2 className="font-sans text-sm font-semibold text-[#25232A]">{item.title}</h2>
-                <p className="text-xs leading-relaxed text-[#77727A]">{item.desc}</p>
+        {/* 2. Performance & Service Quality Banner (Average Rating, Clients Satisfied, Service Quality / 100) */}
+        <div className="bg-white border-t border-[#ECE6EA]">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <RevealSection immediate delay={0.14} distance={12}>
+              <div className="overflow-hidden rounded-2xl border border-[#ECE6EA] bg-[#FFF3F7]/55">
+                <div className="grid grid-cols-1 divide-y divide-[#ECE6EA] md:grid-cols-3 md:divide-y-0 md:divide-x">
+                  {/* Metric 1: Average Rating */}
+                  <div className="p-6 sm:p-7 flex flex-col justify-between">
+                    <p className="text-xs font-semibold text-[#77727A]">Average Rating</p>
+                    <div className="mt-2.5 flex items-baseline gap-2.5">
+                      <span className="font-display text-4xl font-semibold tracking-tight text-[#25232A] tabular-nums">
+                        {averageRating}
+                      </span>
+                      <span className="text-sm font-medium text-[#77727A] tabular-nums">/ 5.0</span>
+                    </div>
+                    <div className="mt-2.5 flex items-center gap-2.5">
+                      <RatingStars rating={Math.round(averageRatingNumber)} />
+                      <span className="text-xs text-[#77727A]">
+                        Rated by GTA homeowners &amp; offices
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Metric 2: Clients Satisfied */}
+                  <div className="p-6 sm:p-7 flex flex-col justify-between">
+                    <p className="text-xs font-semibold text-[#77727A]">Clients Satisfied</p>
+                    <div className="mt-2.5 flex items-baseline gap-2">
+                      <span className="font-display text-4xl font-semibold tracking-tight text-[#D9364F] tabular-nums">
+                        {averageClientSatisfaction}%
+                      </span>
+                      <span className="text-xs font-medium text-[#77727A]">client satisfaction</span>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#77727A] tabular-nums">
+                      {satisfiedClientsCount.toLocaleString()}+ satisfied clients across Toronto and
+                      the GTA
+                    </p>
+                  </div>
+
+                  {/* Metric 3: Service Quality (out of 100) */}
+                  <div className="p-6 sm:p-7 flex flex-col justify-between">
+                    <p className="text-xs font-semibold text-[#77727A]">Service Quality</p>
+                    <div className="mt-2.5 flex items-baseline gap-2">
+                      <span className="font-display text-4xl font-semibold tracking-tight text-[#25232A] tabular-nums">
+                        {averageServiceQuality}
+                      </span>
+                      <span className="text-sm font-medium text-[#77727A] tabular-nums">/ 100</span>
+                    </div>
+                    <div className="mt-3 space-y-1.5">
+                      <div
+                        className="h-1.5 w-full overflow-hidden rounded-full bg-[#F2D5E0]"
+                        role="progressbar"
+                        aria-valuenow={averageServiceQuality}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Service quality score ${averageServiceQuality} out of 100`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[#D9364F] transition-all duration-300"
+                          style={{ width: `${averageServiceQuality}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-[#77727A]">
+                        Room-by-room checklist inspection standard
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Supporting Operational Standards Strip */}
+                <div className="grid grid-cols-1 gap-4 border-t border-[#ECE6EA] bg-white px-6 py-5 sm:grid-cols-2 lg:grid-cols-4 sm:px-7">
+                  {[
+                    {
+                      title: `${enabledLocations.length} GTA Service Areas`,
+                      desc: 'Toronto districts, Peel Region, and York Region subject to availability.',
+                    },
+                    {
+                      title: 'Transparent CAD Estimates',
+                      desc: 'Indicative flat-rate calculator upfront, confirmed before booking.',
+                    },
+                    {
+                      title: 'Supplies Brought Along',
+                      desc: 'Standard residential and light-commercial tools included on every visit.',
+                    },
+                    {
+                      title: '24-Hour Issue Follow-Up',
+                      desc: 'Report any concern within 24 hours for prompt resolution review.',
+                    },
+                  ].map((item) => (
+                    <div key={item.title} className="space-y-0.5">
+                      <h2 className="font-sans text-xs font-semibold text-[#25232A]">{item.title}</h2>
+                      <p className="text-[11px] leading-relaxed text-[#77727A]">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            </RevealSection>
           </div>
         </div>
       </section>
 
-      {/* 3. Services Showcase (PRD Section 7.5) */}
+      {/* 3. Services Showcase */}
       <section className="bg-[#FFF3F7]/65 py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between mb-10">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-[#E85D91] mb-2">
@@ -237,29 +330,42 @@ export const HomePage: React.FC = () => {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 4. Interactive Pricing Calculator Section (PRD Section 7.6 & 8.2) */}
+      {/* 4. Interactive Pricing Calculator Section */}
       <section id="calculator" className="bg-white py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <PricingCalculator compact />
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 5. How It Works — 4 Clear Steps (PRD Section 7.8) */}
+      {/* 5. How It Works: 4 Clear Steps */}
       <section className="bg-[#FFF3F7]/65 py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              Clear Request-to-Confirmation Process
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#25232A] tracking-tight">
-              How booking with Toronto High Service Cleaners works
-            </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#77727A]">
-              No confusing hourly estimates and no card charges before your details are reviewed.
-            </p>
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center mb-10">
+            <div className="lg:col-span-6">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                Clear Request-to-Confirmation Process
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#25232A] tracking-tight">
+                How booking with Toronto High Service Cleaners works
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-[#77727A]">
+                No confusing hourly estimates and no card charges before your details are reviewed.
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-[#F2D5E0] bg-white p-4 sm:p-5">
+                <BookingJourneyIllustration className="w-full h-auto" />
+                <div className="mt-2 grid grid-cols-4 text-center text-xs font-medium text-[#77727A]">
+                  <span>1. Estimate</span>
+                  <span>2. Request</span>
+                  <span>3. Confirm</span>
+                  <span>4. Sparkle</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -282,7 +388,7 @@ export const HomePage: React.FC = () => {
               {
                 step: '04',
                 title: 'Finalise Appointment',
-                body: 'Once you approve the final details, your appointment is scheduled and confirmed—with supplies brought directly to your door.',
+                body: 'Once you approve the final details, your appointment is scheduled and confirmed with supplies brought directly to your door.',
               },
             ].map((item) => (
               <div
@@ -311,18 +417,18 @@ export const HomePage: React.FC = () => {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 6. Why Choose Us (PRD Section 7.7 — honest, verified benefits) */}
+      {/* 6. Why Choose Us */}
       <section className="bg-white py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-2xl border border-[#ECE6EA]">
                 <SafeImage
-                  src={SITE_IMAGES.deepKitchen}
-                  alt="Sparkling clean residential vanity and brushed steel faucet"
+                  src={SITE_IMAGES.teamSpecialist}
+                  alt="Smiling Toronto High Service Cleaners specialist holding eco-friendly supplies in a Toronto home"
                   fallbackTitle="Consistent Care"
                   className="aspect-[4/3] w-full object-cover"
                 />
@@ -338,7 +444,7 @@ export const HomePage: React.FC = () => {
               </div>
               <p className="text-[15px] leading-relaxed text-[#77727A]">
                 We focus on clear communication, honest pricing expectations, and practical
-                checklists—without overpromising or surprising you on appointment day.
+                checklists without overpromising or surprising you on appointment day.
               </p>
 
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -386,26 +492,44 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 7. Customer Reviews (PRD Section 7.9 & 10) */}
+      {/* 7. Customer Reviews */}
       <section className="bg-[#FFF3F7]/65 py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-10">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold text-[#E85D91] mb-2">Customer Feedback</p>
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center mb-10">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2 tabular-nums">
+                Customer Feedback &middot; {satisfiedClientsCount.toLocaleString()}+ Satisfied GTA
+                Clients
+              </p>
               <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#25232A] tracking-tight">
                 What GTA clients appreciate most
               </h2>
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#77727A]">
+                Homeowners, condo residents, tenants, Airbnb hosts, and small office managers rely
+                on our predictable flat-rate care so they can spend their weekends enjoying a fresh
+                space.
+              </p>
+              <Link
+                to="/reviews"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F] hover:underline underline-offset-4 whitespace-nowrap"
+              >
+                <span>Read client stories across the GTA</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              to="/reviews"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F] hover:underline underline-offset-4 whitespace-nowrap"
-            >
-              <span>Read all reviews</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-[#F2D5E0] bg-white">
+                <SafeImage
+                  src={SITE_IMAGES.happyHomeowners}
+                  alt="Relaxed Toronto homeowners enjoying coffee in their freshly cleaned living room"
+                  fallbackTitle="Satisfied GTA Homeowners"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -427,36 +551,64 @@ export const HomePage: React.FC = () => {
                   <p className="font-semibold text-[#25232A]">
                     {review.customerName} &middot; {review.area}
                   </p>
-                  <p className="mt-0.5 text-[#77727A]">
-                    {review.serviceName} &middot; {review.source}
-                  </p>
+                  <p className="mt-0.5 text-[#77727A]">{review.serviceName}</p>
                 </div>
               </article>
             ))}
           </div>
-        </div>
+
+          {config.reviews.length > 6 && (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#F2D5E0] pt-6">
+              <p className="text-xs text-[#77727A]">
+                Client experiences from households and small offices across Toronto, Peel, and York
+                Region.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowMoreReviews((prev) => !prev)}
+                  className="rounded-lg border border-[#ECE6EA] bg-white px-4 py-2 text-xs font-semibold text-[#25232A] hover:border-[#E85D91] hover:text-[#D9364F] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {showMoreReviews ? 'Show fewer reviews' : 'Load more reviews'}
+                </button>
+                <Link
+                  to="/reviews"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#D9364F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#BD2840] transition-colors whitespace-nowrap"
+                >
+                  <span>View all client reviews</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </RevealSection>
       </section>
 
-      {/* 8. Areas We Serve — All 13 GTA Locations (PRD Section 5 & 7.10) */}
+      {/* 8. Areas We Serve: All 13 GTA Locations */}
       <section className="bg-white py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-4">
-              <p className="text-xs font-semibold text-[#E85D91] mb-2">Greater Toronto Area</p>
-              <h2 className="font-display text-3xl font-semibold text-[#25232A] tracking-tight">
-                Areas we serve across Toronto &amp; the GTA
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#77727A]">
-                Explore dedicated local pages for neighbourhood housing profiles, parking &amp;
-                concierge guidance, and available cleaning services.
-              </p>
-              <Link
-                to="/locations"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F] hover:underline underline-offset-4"
-              >
-                <span>Explore all {enabledLocations.length} location pages</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+            <div className="lg:col-span-4 space-y-5">
+              <div>
+                <p className="text-xs font-semibold text-[#E85D91] mb-2">Greater Toronto Area</p>
+                <h2 className="font-display text-3xl font-semibold text-[#25232A] tracking-tight">
+                  Areas we serve across Toronto &amp; the GTA
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#77727A]">
+                  Explore dedicated local pages for neighbourhood housing profiles, parking &amp;
+                  concierge guidance, and available cleaning services.
+                </p>
+                <Link
+                  to="/locations"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9364F] hover:underline underline-offset-4"
+                >
+                  <span>Explore all {enabledLocations.length} location pages</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="rounded-2xl border border-[#ECE6EA] bg-[#FFF3F7]/40 p-4">
+                <GtaSkylineIllustration className="w-full h-auto" />
+              </div>
             </div>
 
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -480,24 +632,29 @@ export const HomePage: React.FC = () => {
               ))}
             </div>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 9. Cleaning Checklists & Practical Guides Strip (PRD Section 7.11) */}
+      {/* 9. Cleaning Checklists & Practical Guides Strip */}
       <section className="bg-[#FFF3F7]/65 py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7 rounded-2xl border border-[#ECE6EA] bg-white p-7 sm:p-8">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#E85D91]">
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                <span>Room-by-Room Checklists</span>
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#E85D91]">
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                    <span>Room-by-Room Checklists</span>
+                  </div>
+                  <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#25232A]">
+                    Know exactly what is included in every visit
+                  </h2>
+                  <p className="mt-2 text-sm text-[#77727A]">
+                    Review standard included tasks alongside optional extras across all nine checklists.
+                  </p>
+                </div>
+                <ChecklistRevealIllustration className="w-28 sm:w-32 h-auto shrink-0 self-start" />
               </div>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#25232A]">
-                Know exactly what is included in every visit
-              </h2>
-              <p className="mt-2 text-sm text-[#77727A]">
-                Review standard included tasks alongside optional extras across all nine checklists.
-              </p>
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {CHECKLISTS.map((cl) => (
                   <Link
@@ -555,12 +712,12 @@ export const HomePage: React.FC = () => {
               </Link>
             </div>
           </div>
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 10. Homepage FAQs (PRD Section 7.12) */}
+      {/* 10. Homepage FAQs */}
       <section className="bg-white py-16 sm:py-20 border-b border-[#ECE6EA]">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <RevealSection className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-10">
             <div>
               <p className="text-xs font-semibold text-[#E85D91] mb-2">Common Questions</p>
@@ -576,12 +733,12 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
           <FaqAccordion items={homeFaqs} />
-        </div>
+        </RevealSection>
       </section>
 
-      {/* 11. Final Estimate CTA Banner (PRD Section 7.13) */}
+      {/* 11. Final Estimate CTA Banner */}
       <section className="bg-[#E85D91] text-white py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+        <RevealSection className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-xs font-semibold tracking-wide text-[#FFF3F7]">
             Greater Toronto Area &middot; Transparent CAD Quotes
           </p>
@@ -590,7 +747,7 @@ export const HomePage: React.FC = () => {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-[15px] sm:text-base leading-relaxed text-[#FFF3F7]">
             Submit your property details and preferred window in under two minutes. No online
-            payment is required—we review every request personally and confirm final pricing before
+            payment is required: we review every request personally and confirm final pricing before
             scheduling.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -610,7 +767,7 @@ export const HomePage: React.FC = () => {
               <span>Call {config.phoneDisplay}</span>
             </a>
           </div>
-        </div>
+        </RevealSection>
       </section>
     </>
   );

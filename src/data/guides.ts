@@ -31,7 +31,7 @@ export const GUIDES: GuideItem[] = [
       {
         heading: 'How to Choose the Right Schedule for Your Space',
         paragraphs: [
-          'The ideal cleaning rhythm depends less on square footage alone and more on daily foot traffic—how often you cook, whether you work from home, pets, children, and Toronto’s seasonal entryway grit.',
+          'The ideal cleaning rhythm depends less on square footage alone and more on daily foot traffic: how often you cook, whether you work from home, pets, children, and Toronto’s seasonal entryway grit.',
           'Rather than waiting until bathrooms and kitchens feel overwhelming, matching visit frequency to your household pace keeps maintenance visits shorter and more consistent.',
         ],
       },
@@ -111,7 +111,7 @@ export const GUIDES: GuideItem[] = [
     readTime: '6 min read',
     updatedAt: 'March 2026',
     summary:
-      'Understand how flat-rate cleaning estimates in Canadian Dollars (CAD) are calculated across Toronto and the GTA—and what influences your final confirmed quote.',
+      'Understand how flat-rate cleaning estimates in Canadian Dollars (CAD) are calculated across Toronto and the GTA, and what influences your final confirmed quote.',
     recommendedServiceSlug: 'condo-cleaning',
     recommendedChecklistSlug: 'house-cleaning-checklist',
     sections: [

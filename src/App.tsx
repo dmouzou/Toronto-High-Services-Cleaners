@@ -1,6 +1,8 @@
 import React from 'react';
+import { MotionConfig } from 'motion/react';
+import { CookieConsent } from './components/CookieConsent';
+import { FirstVisitContactDialog } from './components/FirstVisitContactDialog';
 import { Layout } from './components/Layout';
-import { SiteManagerDrawer } from './components/SiteManagerDrawer';
 import { SiteProvider } from './context/SiteContext';
 import { RouterProvider, useRouter } from './lib/router';
 import { BookingPage } from './pages/BookingPage';
@@ -75,13 +77,16 @@ const RouteView: React.FC = () => {
 
 export default function App() {
   return (
-    <RouterProvider>
-      <SiteProvider>
-        <Layout>
-          <RouteView />
-        </Layout>
-        <SiteManagerDrawer />
-      </SiteProvider>
-    </RouterProvider>
+    <MotionConfig reducedMotion="user">
+      <RouterProvider>
+        <SiteProvider>
+          <Layout>
+            <RouteView />
+          </Layout>
+          <CookieConsent />
+          <FirstVisitContactDialog />
+        </SiteProvider>
+      </RouterProvider>
+    </MotionConfig>
   );
 }

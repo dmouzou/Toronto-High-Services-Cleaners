@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowRight, Check, MapPin } from 'lucide-react';
+import { GtaSkylineIllustration } from '../components/Illustrations';
 import { Breadcrumbs, FaqAccordion } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { getLocationBySlug, LOCATIONS } from '../data/locations';
@@ -17,7 +18,7 @@ export const LocationsIndexPage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="GTA Cleaning Service Areas — 13 Toronto & Surrounding Locations"
+        title="GTA Cleaning Service Areas | 13 Toronto & Surrounding Locations"
         description="Explore our 13 dedicated Greater Toronto Area cleaning service pages across Toronto, Downtown, North York, Scarborough, Etobicoke, Mississauga, Brampton, Vaughan, Markham, and Richmond Hill."
         path="/locations"
       />
@@ -25,18 +26,23 @@ export const LocationsIndexPage: React.FC = () => {
       <section className="bg-[#FFF3F7]/70 border-b border-[#ECE6EA] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Locations' }]} />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              Greater Toronto Area Coverage
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Cleaning services across Toronto &amp; the GTA
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">
-              Select your municipality or Toronto district below to view local housing notes,
-              neighbourhoods served, available cleaning services, and local FAQs. Availability is
-              always confirmed manually before your booking is finalised.
-            </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                Greater Toronto Area Coverage
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Cleaning services across Toronto &amp; the GTA
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">
+                Select your municipality or Toronto district below to view local housing notes,
+                neighbourhoods served, available cleaning services, and local FAQs. Availability is
+                always confirmed manually before your booking is finalised.
+              </p>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <GtaSkylineIllustration className="w-full max-w-[440px] h-auto" />
+            </div>
           </div>
         </div>
       </section>
@@ -172,37 +178,42 @@ export const LocationDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               { label: location.name },
             ]}
           />
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#E85D91] mb-2">
-              {location.region} &middot; Ontario, Canada
-            </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
-              Cleaning Services in {location.name}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#77727A]">{location.intro}</p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#E85D91] mb-2">
+                {location.region} &middot; Ontario, Canada
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#25232A] tracking-tight">
+                Cleaning Services in {location.name}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-[#77727A]">{location.intro}</p>
 
-            {!isEnabled && (
-              <div className="mt-5 rounded-lg border border-[#D9364F]/40 bg-white p-3.5 text-xs text-[#D9364F]">
-                Note: Coverage in {location.name} is currently staged in Site Manager. Feel free to
-                contact us to ask about upcoming provider availability.
+              {!isEnabled && (
+                <div className="mt-5 rounded-lg border border-[#D9364F]/40 bg-white p-3.5 text-xs text-[#D9364F]">
+                  Note: Coverage in {location.name} is currently being expanded. Feel free to
+                  contact us to ask about upcoming provider availability.
+                </div>
+              )}
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleBookForArea}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#D9364F] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#BD2840] transition-colors cursor-pointer"
+                >
+                  <span>Request Cleaning in {location.name}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <Link
+                  to="/pricing"
+                  className="inline-flex items-center rounded-lg border border-[#ECE6EA] bg-white px-5 py-3.5 text-sm font-semibold text-[#25232A] hover:border-[#E85D91]"
+                >
+                  Estimate CAD Price
+                </Link>
               </div>
-            )}
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={handleBookForArea}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D9364F] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#BD2840] transition-colors cursor-pointer"
-              >
-                <span>Request Cleaning in {location.name}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <Link
-                to="/pricing"
-                className="inline-flex items-center rounded-lg border border-[#ECE6EA] bg-white px-5 py-3.5 text-sm font-semibold text-[#25232A] hover:border-[#E85D91]"
-              >
-                Estimate CAD Price
-              </Link>
+            </div>
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <GtaSkylineIllustration className="w-full max-w-[420px] h-auto" />
             </div>
           </div>
         </div>
