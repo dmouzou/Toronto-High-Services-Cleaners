@@ -22,6 +22,11 @@ import { SITE_IMAGES } from '../data/images';
 import { SERVICES } from '../data/services';
 import { computeReviewMetrics } from '../data/siteConfig';
 import { trackEvent } from '../lib/analytics';
+import {
+  type ContactResponse,
+  FormSubmissionError,
+  submitContactEnquiry,
+} from '../lib/formSubmission';
 import { Link } from '../lib/router';
 import { SeoHead } from '../lib/seo';
 
@@ -560,11 +565,7 @@ export const ContactPage: React.FC = () => {
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState<{
-    referenceId: string;
-    confirmationMessage: string;
-    emailPreview?: { to: string; subject: string; bodyLines: string[] };
-  } | null>(null);
+  const [submitted, setSubmitted] = useState<ContactResponse | null>(null);
 
   const whatsappUrl = `https://wa.me/${config.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
     config.whatsappPrefill
@@ -575,28 +576,24 @@ export const ContactPage: React.FC = () => {
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          phone,
-          topic,
-          message,
-          privacyAccepted,
-          companyWebsite: honeypot,
-        }),
+      const data = await submitContactEnquiry({
+        name,
+        email,
+        phone,
+        topic,
+        message,
+        privacyAccepted,
+        companyWebsite: honeypot,
+        businessEmail: config.email,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Please check all required fields and try again.');
-        return;
-      }
       setSubmitted(data);
       trackEvent('contact_form_submitted', { topic });
-    } catch {
-      setError('Unable to send message right now. Please call or email us directly.');
+    } catch (err) {
+      if (err instanceof FormSubmissionError) {
+        setError(err.message);
+      } else {
+        setError('Unable to send message right now. Please call or email us directly.');
+      }
     } finally {
       setSubmitting(false);
     }

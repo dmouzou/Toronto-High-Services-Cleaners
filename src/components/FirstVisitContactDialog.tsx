@@ -81,7 +81,7 @@ export const FirstVisitContactDialog: React.FC = () => {
         // Ignore storage errors
       }
       setOpen(true);
-      trackEvent('first_visit_contact_dialog_shown', { path: window.location.pathname });
+      trackEvent('first_visit_contact_dialog_shown', { path: pathname });
     }, PROMPT_DELAY_MS);
 
     return () => window.clearTimeout(timer);

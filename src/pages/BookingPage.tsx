@@ -12,6 +12,11 @@ import { Breadcrumbs } from '../components/SharedUi';
 import { useSite } from '../context/SiteContext';
 import { LOCATIONS } from '../data/locations';
 import { trackEvent } from '../lib/analytics';
+import {
+  type BookingResponse,
+  FormSubmissionError,
+  submitBookingRequest,
+} from '../lib/formSubmission';
 import { Link } from '../lib/router';
 import { SeoHead } from '../lib/seo';
 import {
@@ -23,31 +28,6 @@ import {
   type CleaningType,
   type PropertyType,
 } from '../shared/pricing';
-
-interface EmailPreviewPayload {
-  to: string;
-  subject: string;
-  sentAt: string;
-  bodyLines: string[];
-}
-
-interface BookingResponse {
-  ok: boolean;
-  referenceId: string;
-  submittedAt: string;
-  deliveryMode: 'preview' | 'smtp-ready';
-  confirmationMessage: string;
-  estimate?: {
-    low: number;
-    high: number;
-    rangeText: string;
-    disclaimer: string;
-  };
-  emails?: {
-    internal: EmailPreviewPayload;
-    customer: EmailPreviewPayload;
-  };
-}
 
 const TIME_WINDOWS = [
   'Morning (9:00 AM – 12:00 PM)',
@@ -147,25 +127,18 @@ export const BookingPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/booking-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await submitBookingRequest(
+        {
           ...bookingDraft,
           cleaningType: activeCleaningType,
           privacyAccepted,
           website: honeypot,
           businessPhone: config.phoneDisplay,
           businessEmail: config.email,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setErrorMessage(data.error || 'Unable to submit your request right now.');
-        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
-        return;
-      }
-      setResult(data as BookingResponse);
+        },
+        pricing
+      );
+      setResult(data);
       trackEvent('booking_form_submitted', {
         propertyType: bookingDraft.propertyType,
         cleaningType: activeCleaningType,
@@ -174,10 +147,15 @@ export const BookingPage: React.FC = () => {
         estimateHigh: estimate.high,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setErrorMessage(
-        'We could not reach our booking server. Please try again or call/WhatsApp us directly.'
-      );
+    } catch (err) {
+      if (err instanceof FormSubmissionError) {
+        setErrorMessage(err.message);
+        if (err.fieldErrors) setFieldErrors(err.fieldErrors);
+      } else {
+        setErrorMessage(
+          'We could not reach our booking server. Please try again or call/WhatsApp us directly.'
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -287,8 +265,8 @@ export const BookingPage: React.FC = () => {
                         Generated Email Notifications Preview
                       </h3>
                       <p className="text-xs text-[#77727A] mt-0.5">
-                        Showing the exact Customer Acknowledgement Email and Internal Business
-                        Notification prepared by the Express API.
+                        Showing the Customer Acknowledgement Email and Internal Business
+                        Notification preview prepared for this request.
                       </p>
                     </div>
                     <div className="inline-flex rounded-lg border border-[#ECE6EA] bg-[#FFF3F7]/60 p-1 self-start">
